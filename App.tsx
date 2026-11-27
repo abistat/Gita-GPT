@@ -4,19 +4,25 @@ import Header from './components/Header';
 import MessageList from './components/MessageList';
 import MessageInput from './components/MessageInput';
 import { Message, Role } from './types';
-import { startGitaChat } from './services/geminiService';
-import { Chat } from '@google/genai';
+import { streamGitaMessage, ChatHistoryItem } from './services/geminiService';
 
 const App: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
-  const chatRef = useRef<Chat | null>(null);
+  const messagesRef = useRef<Message[]>([]);
 
   useEffect(() => {
-    chatRef.current = startGitaChat();
-  }, []);
+    messagesRef.current = messages;
+  }, [messages]);
 
   const handleSendMessage = useCallback(async (text: string) => {
+    const history: ChatHistoryItem[] = messagesRef.current
+      .filter((msg) => !msg.id.startsWith('err-') && msg.content.trim().length > 0)
+      .map((msg) => ({
+        role: msg.role === Role.USER ? 'user' : 'model',
+        content: msg.content,
+      }));
+
     const userMessage: Message = {
       id: Date.now().toString(),
       role: Role.USER,
@@ -27,34 +33,32 @@ const App: React.FC = () => {
     setMessages((prev) => [...prev, userMessage]);
     setIsTyping(true);
 
+    let krishnaContent = '';
+    const krishnaId = (Date.now() + 1).toString();
+    let messageAdded = false;
+
     try {
-      if (!chatRef.current) {
-        chatRef.current = startGitaChat();
-      }
-
-      const response = await chatRef.current.sendMessageStream({ message: text });
-      
-      let krishnaContent = '';
-      const krishnaId = (Date.now() + 1).toString();
-      
-      // Add empty message initially
-      setMessages((prev) => [...prev, {
-        id: krishnaId,
-        role: Role.KRISHNA,
-        content: '',
-        timestamp: new Date(),
-      }]);
-
-      for await (const chunk of response) {
-        const chunkText = chunk.text || '';
+      await streamGitaMessage(text, history, (chunkText) => {
         krishnaContent += chunkText;
-        
-        setMessages((prev) => 
-          prev.map((msg) => 
-            msg.id === krishnaId ? { ...msg, content: krishnaContent } : msg
-          )
-        );
-      }
+        if (!messageAdded) {
+          messageAdded = true;
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: krishnaId,
+              role: Role.KRISHNA,
+              content: krishnaContent,
+              timestamp: new Date(),
+            },
+          ]);
+        } else {
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === krishnaId ? { ...msg, content: krishnaContent } : msg
+            )
+          );
+        }
+      });
     } catch (error) {
       console.error("Chat error:", error);
       setMessages((prev) => [...prev, {
@@ -69,7 +73,7 @@ const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex flex-col h-screen max-h-screen bg-[#1A120B] text-[#F8F5F2] selection:bg-[#D4AF37]/20">
+    <div className="flex flex-col h-screen max-h-screen bg-[#0D0906] text-[#F8F5F2] selection:bg-[#D4AF37]/20">
       {/* Background radial glows */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute top-[-15%] left-[-15%] w-[60%] h-[60%] bg-[#5C4033]/10 blur-[140px] rounded-full"></div>

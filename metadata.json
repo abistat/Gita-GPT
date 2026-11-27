@@ -3,5 +3,8 @@
   "description": "An AI-powered spiritual companion providing wisdom and guidance from the Shrimad Bhagavad Gita.",
   "requestFramePermissions": [
     "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]
 }

@@ -1,47 +1,104 @@
+export interface ChatHistoryItem {
+  role: 'user' | 'model';
+  content: string;
+}
 
-import { GoogleGenAI, GenerateContentResponse, Chat, Modality } from "@google/genai";
-import { SYSTEM_PROMPT } from "../constants";
+export interface AudioResponsePayload {
+  data: Uint8Array;
+  mimeType: string;
+}
 
-const getAIClient = () => {
-  return new GoogleGenAI({ apiKey: process.env.API_KEY });
-};
-
-export const startGitaChat = (): Chat => {
-  const ai = getAIClient();
-  return ai.chats.create({
-    model: 'gemini-3-flash-preview',
-    config: {
-      systemInstruction: SYSTEM_PROMPT,
-      temperature: 0.7,
-      topP: 0.9,
-    },
+export const streamGitaMessage = async (
+  message: string,
+  history: ChatHistoryItem[],
+  onChunk: (chunkText: string) => void
+): Promise<void> => {
+  const response = await fetch('/api/chat/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, history }),
   });
+
+  if (!response.ok) {
+    let errorMessage = 'Failed to communicate with server.';
+    try {
+      const errorData = await response.json();
+      if (typeof errorData?.error === 'string' && errorData.error) {
+        errorMessage = errorData.error;
+      }
+    } catch {
+      // Fall back to default message
+    }
+    throw new Error(errorMessage);
+  }
+
+  if (!response.body) {
+    throw new Error('Streaming response body is unavailable.');
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) {
+      break;
+    }
+
+    buffer += decoder.decode(value, { stream: true });
+    const events = buffer.split('\n\n');
+    buffer = events.pop() ?? '';
+
+    for (const event of events) {
+      const lines = event.split('\n');
+      for (const line of lines) {
+        if (!line.startsWith('data:')) {
+          continue;
+        }
+        const rawPayload = line.slice(5).trim();
+        if (!rawPayload) {
+          continue;
+        }
+        const parsed = JSON.parse(rawPayload) as {
+          text?: string;
+          done?: boolean;
+          error?: string;
+        };
+        if (parsed.error) {
+          throw new Error(parsed.error);
+        }
+        if (parsed.text) {
+          onChunk(parsed.text);
+        }
+      }
+    }
+  }
 };
 
-export const getAudioResponse = async (text: string): Promise<Uint8Array | null> => {
+export const getAudioResponse = async (text: string): Promise<AudioResponsePayload | null> => {
   try {
-    const ai = getAIClient();
-    // Using the TTS model for spiritual voice
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash-preview-tts",
-      contents: [{ parts: [{ text: `Recite with deep, calm, divine authority: ${text}` }] }],
-      config: {
-        responseModalities: [Modality.AUDIO],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: 'Kore' }, // Kore has a deeper, more resonant quality
-          },
-        },
-      },
+    const response = await fetch('/api/audio', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
     });
 
-    const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-    if (base64Audio) {
-      return decodeBase64(base64Audio);
+    if (!response.ok) {
+      console.error('Audio generation request failed:', response.status);
+      return null;
+    }
+
+    const data = (await response.json()) as { audio?: string; mimeType?: string };
+    if (data.audio) {
+      return {
+        data: decodeBase64(data.audio),
+        mimeType: data.mimeType || 'audio/L16;codec=pcm;rate=24000',
+      };
     }
     return null;
   } catch (error) {
-    console.error("Audio generation error:", error);
+    console.error('Audio generation error:', error);
     return null;
   }
 };
@@ -56,14 +113,34 @@ const decodeBase64 = (base64: string): Uint8Array => {
   return bytes;
 };
 
+const isWavHeader = (data: Uint8Array): boolean => {
+  return (
+    data.byteLength >= 12 &&
+    data[0] === 0x52 && // R
+    data[1] === 0x49 && // I
+    data[2] === 0x46 && // F
+    data[3] === 0x46 && // F
+    data[8] === 0x57 && // W
+    data[9] === 0x41 && // A
+    data[10] === 0x56 && // V
+    data[11] === 0x45 // E
+  );
+};
+
 export const decodeAudioData = async (
   data: Uint8Array,
   ctx: AudioContext,
   sampleRate: number = 24000,
   numChannels: number = 1,
+  mimeType?: string
 ): Promise<AudioBuffer> => {
-  const dataInt16 = new Int16Array(data.buffer);
-  const frameCount = dataInt16.length / numChannels;
+  if (mimeType?.toLowerCase().includes('wav') || isWavHeader(data)) {
+    const wavCopy = data.slice().buffer;
+    return ctx.decodeAudioData(wavCopy);
+  }
+
+  const dataInt16 = new Int16Array(data.buffer, data.byteOffset, Math.floor(data.byteLength / 2));
+  const frameCount = Math.floor(dataInt16.length / numChannels);
   const buffer = ctx.createBuffer(numChannels, frameCount, sampleRate);
 
   for (let channel = 0; channel < numChannels; channel++) {

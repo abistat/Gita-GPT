@@ -20,8 +20,8 @@ export const SUGGESTED_QUESTIONS = [
 ];
 
 export const COLORS = {
-  background: '#1A120B', // Rich Dark Earth
-  surface: '#271E14',    // Deep Umber Surface
+  background: '#0D0906', // Deep Obsidian Earth
+  surface: '#17110C',    // Deep Umber Surface
   accent: '#D4AF37', 
   accentLight: '#F3E5AB',
   textPrimary: '#F8F5F2',

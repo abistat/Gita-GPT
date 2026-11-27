@@ -18,7 +18,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage, isLoading })
   };
 
   return (
-    <div className="bg-[#1A120B] border-t border-[#D4AF37]/20 pb-safe">
+    <div className="bg-[#0D0906] border-t border-[#D4AF37]/20 pb-safe">
       <div className="max-w-4xl mx-auto px-6 py-5 md:py-8">
         <form onSubmit={handleSubmit} className="flex space-x-4 items-center">
           <div className="flex-1 relative group">
@@ -29,14 +29,14 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage, isLoading })
               onChange={(e) => setInput(e.target.value)}
               placeholder="What seeks your soul?..."
               disabled={isLoading}
-              className="w-full bg-[#271E14] border border-[#D4AF37]/20 rounded-2xl px-6 py-4 text-[#F8F5F2] text-sm md:text-base font-bold focus:outline-none focus:ring-1 focus:ring-[#D4AF37]/40 focus:border-[#D4AF37]/40 disabled:opacity-50 transition-all duration-300 font-lora placeholder-[#A8A29E]/30 shadow-inner"
+              className="w-full bg-[#17110C] border border-[#D4AF37]/20 rounded-2xl px-6 py-4 text-[#F8F5F2] text-xs md:text-sm font-bold focus:outline-none focus:ring-1 focus:ring-[#D4AF37]/40 focus:border-[#D4AF37]/40 disabled:opacity-50 transition-all duration-300 font-lora placeholder-[#A8A29E]/30 shadow-inner"
             />
           </div>
           
           <button
             type="submit"
             disabled={!input.trim() || isLoading}
-            className="group relative bg-[#3C2A21] text-[#D4AF37] p-4 md:px-8 md:py-4 rounded-2xl border border-[#D4AF37]/30 hover:border-[#D4AF37] hover:bg-[#4D3B32] active:scale-95 transition-all duration-300 disabled:opacity-20 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.5)] overflow-hidden"
+            className="group relative bg-[#291D16] text-[#D4AF37] p-4 md:px-8 md:py-4 rounded-2xl border border-[#D4AF37]/30 hover:border-[#D4AF37] hover:bg-[#36261E] active:scale-95 transition-all duration-300 disabled:opacity-20 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.5)] overflow-hidden"
           >
             <div className="absolute inset-0 bg-[#D4AF37]/10 translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
             <span className="relative font-cinzel font-bold tracking-[0.2em] text-xs md:text-sm uppercase whitespace-nowrap">Ask Krishna</span>
