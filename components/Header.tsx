@@ -16,7 +16,7 @@ const Header: React.FC = () => {
           </div>
           <div className="flex flex-col">
             <h1 className="text-xl md:text-2xl font-cinzel font-bold tracking-[0.2em] text-[#F8F5F2] drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] leading-none uppercase">
-              Learn <span className="text-[#D4AF37]">Gita</span>
+              <span className="text-[#D4AF37]">Gita</span>
             </h1>
             <p className="text-[10px] font-jakarta font-medium uppercase tracking-[0.3em] text-[#D4AF37]/50 mt-1">
               Divine Presence

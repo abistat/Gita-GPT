@@ -19,7 +19,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage, isLoading })
 
   return (
     <div className="bg-[#0D0906] border-t border-[#D4AF37]/20 pb-safe">
-      <div className="max-w-4xl mx-auto px-6 py-5 md:py-8">
+      <div className="max-w-4xl mx-auto px-6 py-4 md:py-5">
         <form onSubmit={handleSubmit} className="flex space-x-4 items-center">
           <div className="flex-1 relative group">
             <div className="absolute inset-0 bg-gradient-to-r from-[#D4AF37]/5 to-transparent opacity-0 group-focus-within:opacity-100 transition-opacity duration-700 pointer-events-none rounded-2xl"></div>
@@ -46,7 +46,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage, isLoading })
           </button>
         </form>
         
-        <div className="flex flex-col items-center justify-center mt-5 space-y-2">
+        <div className="flex flex-col items-center justify-center mt-3.5 space-y-1.5">
           <div className="flex items-center space-x-3">
             <div className="h-[1px] w-8 bg-gradient-to-r from-transparent to-[#D4AF37]/20"></div>
             <p className="text-[10px] md:text-xs text-center text-[#A8A29E]/50 font-jakarta font-medium italic tracking-[0.15em] uppercase">

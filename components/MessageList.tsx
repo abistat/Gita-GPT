@@ -15,7 +15,10 @@ const MessageList: React.FC<MessageListProps> = ({ messages, isTyping, onSelectS
   const audioContextRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
-    if (scrollRef.current) {
+    if (!scrollRef.current) return;
+    if (messages.length === 0 && !isTyping) {
+      scrollRef.current.scrollTop = 0;
+    } else {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages, isTyping]);
@@ -42,35 +45,35 @@ const MessageList: React.FC<MessageListProps> = ({ messages, isTyping, onSelectS
 
   return (
     <div ref={scrollRef} className="flex-1 overflow-y-auto bg-[#0D0906] scroll-smooth px-4">
-      <div className="max-w-4xl mx-auto py-8 md:py-12 space-y-8 min-h-full flex flex-col">
+      <div className="max-w-4xl mx-auto py-4 md:py-6 space-y-6 min-h-full flex flex-col">
         {messages.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center space-y-12 animate-in fade-in duration-1000">
-            <div className="text-center space-y-6 max-w-lg">
+          <div className="my-auto w-full flex flex-col items-center space-y-6 md:space-y-7 py-2 animate-in fade-in duration-1000">
+            <div className="text-center space-y-3 md:space-y-4 max-w-lg">
               <div className="relative inline-block animate-float">
                  <div className="absolute inset-0 bg-[#D4AF37]/10 blur-2xl rounded-full scale-150"></div>
-                 <div className="w-16 h-16 md:w-24 md:h-24 bg-[#17110C] rounded-full flex items-center justify-center border border-[#D4AF37]/30 shadow-[0_0_30px_rgba(212,175,55,0.15)]">
-                    <span className="text-3xl md:text-5xl text-[#D4AF37] font-cinzel">ॐ</span>
+                 <div className="w-14 h-14 md:w-16 md:h-16 bg-[#17110C] rounded-full flex items-center justify-center border border-[#D4AF37]/30 shadow-[0_0_30px_rgba(212,175,55,0.15)]">
+                    <span className="text-2xl md:text-3xl text-[#D4AF37] font-cinzel">ॐ</span>
                  </div>
               </div>
               <div className="space-y-2">
-                <h2 className="font-cinzel text-3xl md:text-4xl font-bold text-[#F8F5F2] tracking-[0.25em] uppercase">Seek Inner Truth</h2>
+                <h2 className="font-cinzel text-2xl md:text-3xl font-bold text-[#F8F5F2] tracking-[0.25em] uppercase">Seek Inner Truth</h2>
                 <div className="h-[1px] w-32 bg-gradient-to-r from-transparent via-[#D4AF37]/40 to-transparent mx-auto"></div>
-                <p className="font-lora text-lg text-[#A8A29E] italic leading-relaxed">
+                <p className="font-lora text-sm md:text-base text-[#A8A29E] italic leading-relaxed">
                   "Arise, O conqueror of foes, and realize thy divine potential."
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full px-4 md:px-0">
+            <div className="grid grid-cols-2 gap-2.5 md:gap-3.5 w-full px-1 md:px-0">
               {SUGGESTED_QUESTIONS.map((q, idx) => (
                 <button
                   key={idx}
                   onClick={() => onSelectSuggestion?.(q)}
-                  className="group bg-[#17110C] hover:bg-[#211911] text-[#F8F5F2]/80 border border-[#D4AF37]/10 hover:border-[#D4AF37]/40 p-4 rounded-2xl text-xs md:text-sm font-lora font-bold transition-all duration-300 shadow-lg text-left relative overflow-hidden"
+                  className="group bg-[#17110C] hover:bg-[#211911] text-[#F8F5F2]/80 border border-[#D4AF37]/10 hover:border-[#D4AF37]/40 px-3.5 py-3 md:px-4 md:py-3.5 rounded-2xl text-xs md:text-sm font-lora font-bold leading-snug transition-all duration-300 shadow-lg text-left relative overflow-hidden flex items-start"
                 >
                   <div className="absolute top-0 left-0 w-[2px] h-full bg-[#D4AF37] scale-y-0 group-hover:scale-y-100 transition-transform duration-500 origin-top"></div>
-                  <span className="text-[#D4AF37] opacity-30 group-hover:opacity-100 mr-2.5 font-cinzel text-base transition-opacity">ॐ</span>
-                  {q}
+                  <span className="text-[#D4AF37] opacity-30 group-hover:opacity-100 mr-2 font-cinzel text-sm md:text-base leading-snug shrink-0 transition-opacity">ॐ</span>
+                  <span>{q}</span>
                 </button>
               ))}
             </div>
