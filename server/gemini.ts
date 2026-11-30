@@ -1,15 +1,22 @@
 import { GoogleGenAI } from "@google/genai";
 
-let aiClient: GoogleGenAI | null = null;
+let cachedKey: string | null = null;
+let cachedClient: GoogleGenAI | null = null;
 
-export function getAIClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
+export function getAIClient(apiKeyOverride?: string): GoogleGenAI {
+  const envKey =
+    typeof process !== "undefined" && process.env
+      ? process.env.GEMINI_API_KEY
+      : undefined;
+  const apiKey = (apiKeyOverride || envKey || "").trim();
+
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured on the server.");
   }
 
-  if (!aiClient) {
-    aiClient = new GoogleGenAI({
+  if (!cachedClient || cachedKey !== apiKey) {
+    cachedKey = apiKey;
+    cachedClient = new GoogleGenAI({
       apiKey,
       httpOptions: {
         headers: {
@@ -19,5 +26,5 @@ export function getAIClient(): GoogleGenAI {
     });
   }
 
-  return aiClient;
+  return cachedClient;
 }
